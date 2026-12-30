@@ -95,7 +95,7 @@ impl Condvar {
             (*waiter.prev.get()).next.set(waiter.next.get())
         }
     }
-    pub async fn wait(&self) -> Guard {
+    pub async fn wait(&self) -> Guard<'_> {
         unsafe {
             let waiter = Waiter {
                 next: Cell::new(null()),

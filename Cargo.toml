@@ -17,3 +17,7 @@ ondrop = "0.1.0"
 
 [features]
 tokio-rt = ["tokio/rt"]
+
+# Empty on purpose: without this section, Cargo warns when a workspace that sets its own lints uses
+# this crate.
+[lints]

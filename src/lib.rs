@@ -4,15 +4,10 @@
 #![allow(unused_assignments)]
 #![feature(impl_trait_in_assoc_type)]
 #![allow(dead_code)]
-#![feature(type_alias_impl_trait)]
-#![feature(const_async_blocks)]
-#![feature(const_heap)]
 #![feature(unsize)]
-#![feature(coerce_unsized)]
 #![feature(exclusive_wrapper)]
 #![allow(unused_mut)]
 #![feature(trait_alias)]
-#![feature(core_intrinsics)]
 #![allow(internal_features)]
 
 //!

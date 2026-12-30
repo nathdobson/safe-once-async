@@ -85,7 +85,7 @@ impl<R: AsyncRawFused, F: Unpin + DetachedFuture<Output = T>, T: 'static> AsyncO
             fused: AsyncFused::poisoned(OptionThunk::new()),
         }
     }
-    pub fn try_lock(&self) -> Option<AsyncOnceEntry<R, F, T>> {
+    pub fn try_lock(&self) -> Option<AsyncOnceEntry<'_, R, F, T>> {
         Some(self.raw_lock(self.fused.try_write()?))
     }
     fn raw_lock<'a>(
@@ -105,7 +105,7 @@ impl<R: AsyncRawFused, F: Unpin + DetachedFuture<Output = T>, T: 'static> AsyncO
             }
         }
     }
-    pub async fn lock(&self) -> AsyncOnceEntry<R, F, T> {
+    pub async fn lock(&self) -> AsyncOnceEntry<'_, R, F, T> {
         self.raw_lock(self.fused.write().await)
     }
     pub async fn get_or_init_fn(&self, f: impl FnOnce() -> F) -> &T {
