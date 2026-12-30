@@ -78,7 +78,7 @@ impl<R: AsyncRawFused, T> AsyncFused<R, T> {
             data: UnsafeCell::new(x),
         }
     }
-    unsafe fn make_entry(&self, raw: RawOnceState) -> AsyncFusedEntry<R, T> {
+    unsafe fn make_entry(&self, raw: RawOnceState) -> AsyncFusedEntry<'_, R, T> {
         match raw {
             RawOnceState::Vacant => AsyncFusedEntry::Write(AsyncFusedGuard {
                 fused: Some(self),
@@ -90,32 +90,32 @@ impl<R: AsyncRawFused, T> AsyncFused<R, T> {
     fn raw(&self) -> &R {
         &self.raw
     }
-    pub async fn write_checked(&self) -> Result<AsyncFusedEntry<R, T>, TryLockError<()>> {
+    pub async fn write_checked(&self) -> Result<AsyncFusedEntry<'_, R, T>, TryLockError<()>> {
         unsafe { Ok(self.make_entry(self.raw().write_checked().await?)) }
     }
     fn write_checked_is_send(
         &self,
-    ) -> impl Send + Future<Output = Result<AsyncFusedEntry<R, T>, TryLockError<()>>>
+    ) -> impl Send + Future<Output = Result<AsyncFusedEntry<'_, R, T>, TryLockError<()>>>
     where
         R: AsyncRawFusedSync,
         T: Sync + Send,
     {
         self.write_checked()
     }
-    pub async fn write(&self) -> AsyncFusedEntry<R, T> {
+    pub async fn write(&self) -> AsyncFusedEntry<'_, R, T> {
         self.write_checked().await.unwrap()
     }
-    fn write_is_send(&self) -> impl Send + Future<Output = AsyncFusedEntry<R, T>>
+    fn write_is_send(&self) -> impl Send + Future<Output = AsyncFusedEntry<'_, R, T>>
     where
         R: AsyncRawFusedSync,
         T: Sync + Send,
     {
         self.write()
     }
-    pub fn try_write_checked(&self) -> Result<Option<AsyncFusedEntry<R, T>>, TryLockError<()>> {
+    pub fn try_write_checked(&self) -> Result<Option<AsyncFusedEntry<'_, R, T>>, TryLockError<()>> {
         unsafe { Ok(self.raw.try_write_checked()?.map(|e| self.make_entry(e))) }
     }
-    pub fn try_write(&self) -> Option<AsyncFusedEntry<R, T>> {
+    pub fn try_write(&self) -> Option<AsyncFusedEntry<'_, R, T>> {
         self.try_write_checked().unwrap()
     }
     pub async fn read_or_fuse(&self, init: impl FnOnce(&mut T)) -> &T {
